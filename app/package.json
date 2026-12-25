@@ -1,0 +1,29 @@
+{
+  "name": "finora",
+  "version": "1.0.0",
+  "description": "Finora money manager - backend (Express + PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "create-user": "node scripts/create-user.js",
+    "create-invite": "node scripts/create-invite.js",
+    "make-test-db": "node scripts/make-test-db.js",
+    "import": "node scripts/import-supabase.js",
+    "check-import": "node scripts/check-import.js",
+    "test": "node --test --test-concurrency=1 test/flow.test.js test/admin-reset-origin.test.js",
+    "seed-demo": "node scripts/seed-demo.js",
+    "ui-shots": "node scripts/ui-shots.js",
+    "make-icons": "node scripts/make-icons.js",
+    "i18n-check": "node scripts/i18n-check.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

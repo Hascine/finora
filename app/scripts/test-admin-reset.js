@@ -1,0 +1,42 @@
+// Uji khusus reset admin: hanya DATABASE_URL yang berakhir finora_test dan TEST_BASE :8093.
+const assert = require('node:assert/strict');
+const bcrypt = require('bcryptjs');
+if (!/\/finora_test$/.test(process.env.DATABASE_URL || '')) throw Error('hanya finora_test');
+const BASE = process.env.TEST_BASE || 'http://127.0.0.1:8093'; if (!/:8093$/.test(BASE)) throw Error('hanya port 8093');
+const pool = require('../src/db');
+let n = 0; const pw = 'Synthetic-Admin-Password-12';
+const call = async (method, url, body, cookie) => { const r = await fetch(BASE + url, { method, headers: { ...(body ? {'Content-Type':'application/json'} : {}), ...(cookie ? {Cookie:cookie} : {}) }, body: body ? JSON.stringify(body) : undefined }); const text = await r.text(); let json; try { json = JSON.parse(text); } catch { json = {}; } return { status:r.status, json, cookie:(r.headers.get('set-cookie') || '').split(';')[0], h:r.headers }; };
+const ok = (v, label) => { assert.ok(v, label); console.log('OK', label); n++; };
+(async () => {
+  const h = await bcrypt.hash(pw, 4);
+  await pool.query("UPDATE users SET password_hash=$1, role='admin' WHERE username='badzlinmaladzi'", [h]); // fixture di finora_test (guard di atas)
+  await pool.query("INSERT INTO users(username,password_hash,display_name,role) VALUES('resettestuser',$1,'Reset Test User','user') ON CONFLICT(username) DO UPDATE SET password_hash=EXCLUDED.password_hash,role='user'", [await bcrypt.hash('Synthetic-User-Password-12', 4)]);
+  const admin = await call('POST','/api/login',{username:'badzlinmaladzi',password:pw}); ok(admin.status===200 && admin.json.role==='admin','admin login role from DB');
+  const anon = await call('GET','/api/admin/users'); ok(anon.status===401,'anon denied');
+  const users = await call('GET','/api/admin/users',null,admin.cookie); ok(users.status===200 && users.json.every(x => Object.keys(x).sort().join(',')==='role,username'),'admin list sanitized');
+  const self = await call('POST','/api/admin/reset-links',{username:'badzlinmaladzi',password:pw},admin.cookie); ok(self.status===403,'self reset denied');
+  const bad = await call('POST','/api/admin/reset-links',{username:'resettestuser',password:'wrong'},admin.cookie); ok(bad.status===403,'admin confirmation required');
+  const one = await call('POST','/api/admin/reset-links',{username:'resettestuser',password:pw},admin.cookie); ok(one.status===201 && /^[A-Za-z0-9_-]{43}$/.test(one.json.token),'create hash-only reset token');
+  const db = await pool.query("SELECT token_hash,expires_at-created_at ttl FROM password_resets WHERE user_id=(SELECT id FROM users WHERE username='resettestuser') AND revoked_at IS NULL"); ok(db.rowCount===1 && !db.rows[0].token_hash.includes(one.json.token),'DB contains no plaintext token');
+  const preview = await call('GET','/api/reset/preview',null); ok(preview.status===400,'no token query/header denied');
+  const invalid = await call('POST','/api/reset/consume',{token:one.json.token,password:'short',confirm:'short'}); ok(invalid.status===400,'invalid password does not consume');
+  const prev = await fetch(BASE+'/api/reset/preview',{headers:{'X-Reset-Token':one.json.token}}); ok(prev.status===200,'preview does not consume');
+  const two = await call('POST','/api/admin/reset-links',{username:'resettestuser',password:pw},admin.cookie); ok(two.status===201,'second link creates');
+  const old = await fetch(BASE+'/api/reset/preview',{headers:{'X-Reset-Token':one.json.token}}); ok(old.status===400,'new link revokes old');
+  const targetLogin = await call('POST','/api/login',{username:'resettestuser',password:'Synthetic-User-Password-12'}); ok(targetLogin.status===200,'target old session exists');
+  const vals = Array.from({length:8},(_,i)=>'Synthetic-Race-Password-'+i+'-12'); const rs = await Promise.all(vals.map(password=>call('POST','/api/reset/consume',{token:two.json.token,password,confirm:password}))); ok(rs.filter(r=>r.status===200).length===1,'eight parallel consume exactly one succeeds');
+  const winner = vals[rs.findIndex(r=>r.status===200)]; const oldLogin = await call('POST','/api/login',{username:'resettestuser',password:'Synthetic-User-Password-12'}); const newLogin = await call('POST','/api/login',{username:'resettestuser',password:winner}); ok(oldLogin.status===401 && newLogin.status===200,'old password fails new password works');
+  const gone = await call('GET','/api/me',null,targetLogin.cookie); ok(gone.json.user===null,'target sessions invalidated');
+  const adminStill = await call('GET','/api/admin/users',null,admin.cookie); ok(adminStill.status===200,'admin session remains valid');
+  const reuse = await call('POST','/api/reset/consume',{token:two.json.token,password:'Synthetic-Reuse-Password-12',confirm:'Synthetic-Reuse-Password-12'}); ok(reuse.status===400,'used token cannot be reused');
+  const userCookie = newLogin.cookie; const userList = await call('GET','/api/admin/users',null,userCookie); ok(userList.status===403,'ordinary user denied admin list');
+  const userGen = await call('POST','/api/admin/reset-links',{username:'badzlinmaladzi',password:winner},userCookie); ok(userGen.status===403,'ordinary user cannot create reset link');
+  const adminTarget = await call('POST','/api/admin/reset-links',{username:'adminui-none',password:pw},admin.cookie); ok(adminTarget.status===404,'unknown account rejected');
+  const three = await call('POST','/api/admin/reset-links',{username:'resettestuser',password:pw},admin.cookie); ok(three.status===201,'third link creates');
+  await pool.query("UPDATE password_resets SET expires_at=now() - interval '1 minute' WHERE token_hash IN (SELECT token_hash FROM password_resets WHERE user_id=(SELECT id FROM users WHERE username='resettestuser') AND used_at IS NULL AND revoked_at IS NULL)");
+  const expPrev = await fetch(BASE+'/api/reset/preview',{headers:{'X-Reset-Token':three.json.token}}); ok(expPrev.status===400,'expired token preview rejected');
+  const expUse = await call('POST','/api/reset/consume',{token:three.json.token,password:'Synthetic-Expired-Password-12',confirm:'Synthetic-Expired-Password-12'}); ok(expUse.status===400,'expired token consume rejected');
+  const stillOld = await call('POST','/api/login',{username:'resettestuser',password:winner}); ok(stillOld.status===200,'expired consume did not change password');
+  const resetPage = await call('GET','/reset'); ok(resetPage.status===200 && /no-store/.test(resetPage.h.get('cache-control')) && /default-src 'none'/.test(resetPage.h.get('content-security-policy')),'reset page security headers');
+  console.log(`PASS ${n} checks`); await pool.end();
+})().catch(async e=>{ console.error('FAIL',e.message); await pool.end(); process.exit(1); });

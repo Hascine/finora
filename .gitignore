@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.log
+db/
+data/
+backup/
+uploads/
+private/
+.pgpass*
+*.dump
+*.sql.gz
+password_awal.txt

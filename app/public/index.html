@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fb" id="tc">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finora">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Finora</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/favicon-64.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/app.css?v=1">
+<script>
+// terapkan tema & bahasa tersimpan sebelum render pertama (tanpa kedip)
+(function () {
+  try {
+    var th = localStorage.getItem('finora.theme');
+    if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+    var lg = localStorage.getItem('finora.lang');
+    if (lg === 'en') document.documentElement.lang = 'en';
+    var dark = th === 'dark' || (th !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.getElementById('tc').setAttribute('content', dark ? '#0e1322' : '#f5f6fb');
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<div id="app"><div class="boot" aria-hidden="true"><div class="boot-logo"></div></div></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Finora membutuhkan JavaScript.</p></noscript>
+<script src="/i18n.js?v=1"></script>
+<script src="/core.js?v=1"></script>
+<script src="/tx.js?v=1"></script>
+<script src="/screens.js?v=1"></script>
+<script src="/reports.js?v=1"></script>
+<script src="/settings.js?v=2"></script>
+<script src="/app.js?v=1"></script>
+</body>
+</html>

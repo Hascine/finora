@@ -1,0 +1,43 @@
+Cek konsol browser per layar (Chrome headless, instance uji :8092, data demo). "err" = error/warning konsol + exception + request gagal.
+
+OK   01_login                     err=0 overflow-horizontal=0px target<44px=0
+OK   02_daftar                    err=0 overflow-horizontal=0px target<44px=0
+ERR  02b_login_salah              err=1 overflow-horizontal=0px target<44px=0  [galat 401 login sengaja dipicu: entri konsol "Failed to load resource 401" diharapkan]
+       LOG error Failed to load resource: the server responded with a status of 401 (Unauthorized) http://localhost:8092/api/login
+OK   03_beranda                   err=0 overflow-horizontal=0px target<44px=0
+OK   04_transaksi                 err=0 overflow-horizontal=0px target<44px=0
+OK   05_tambah_transaksi          err=0 overflow-horizontal=0px target<44px=0
+OK   06_transfer                  err=0 overflow-horizontal=0px target<44px=0
+OK   07_akun                      err=0 overflow-horizontal=0px target<44px=0
+OK   08_pot                       err=0 overflow-horizontal=0px target<44px=0
+OK   08b_alokasi_terisi           err=0 overflow-horizontal=0px target<44px=0
+OK   08c_topup                    err=0 overflow-horizontal=0px target<44px=0
+OK   09_laporan                   err=0 overflow-horizontal=0px target<44px=0
+OK   10_kategori                  err=0 overflow-horizontal=0px target<44px=0
+OK   11_lainnya                   err=0 overflow-horizontal=0px target<44px=0
+OK   12_pengaturan                err=0 overflow-horizontal=0px target<44px=0
+OK   13_pilih_space               err=0 overflow-horizontal=0px target<44px=0
+OK   14_ubah_akun                 err=0 overflow-horizontal=0px target<44px=0
+OK   15_detail_pot                err=0 overflow-horizontal=0px target<44px=0
+OK   16_cari_transaksi            err=0 overflow-horizontal=0px target<44px=0
+OK   17_konfirmasi_hapus          err=0 overflow-horizontal=0px target<44px=0
+OK   18_undangan_belum_login      err=0 overflow-horizontal=0px target<44px=0
+OK   19_undangan                  err=0 overflow-horizontal=0px target<44px=0
+OK   20_viewer_beranda            err=0 overflow-horizontal=0px target<44px=0  [role viewer: tanpa FAB/tombol tulis]
+OK   20b_viewer_akun              err=0 overflow-horizontal=0px target<44px=0
+OK   d01_login                    err=0 overflow-horizontal=0px target<44px=0
+OK   d03_beranda                  err=0 overflow-horizontal=0px target<44px=0
+OK   d04_transaksi                err=0 overflow-horizontal=0px target<44px=0
+OK   d05_tambah_transaksi         err=0 overflow-horizontal=0px target<44px=0
+OK   d08_pot                      err=0 overflow-horizontal=0px target<44px=0
+OK   d09_laporan                  err=0 overflow-horizontal=0px target<44px=0
+OK   d12_pengaturan               err=0 overflow-horizontal=0px target<44px=0
+OK   e12_settings_en_light        err=0 overflow-horizontal=0px target<44px=0
+OK   e03_home_en                  err=0 overflow-horizontal=0px target<44px=0  [bahasa Inggris, tema terang manual meski OS gelap]
+OK   x01_desktop_beranda          err=0 overflow-horizontal=0px target<44px=0
+OK   x02_desktop_transaksi        err=0 overflow-horizontal=0px target<44px=0
+OK   x03_desktop_laporan          err=0 overflow-horizontal=0px target<44px=0
+OK   x04_desktop_akun             err=0 overflow-horizontal=0px target<44px=0
+OK   xd01_desktop_beranda_gelap   err=0 overflow-horizontal=0px target<44px=0
+
+TOTAL layar: 38, total entri error/warning: 1
